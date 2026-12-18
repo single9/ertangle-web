@@ -4,7 +4,7 @@ import { BASE, REPO, SITE } from './site.config.mjs';
 
 export default defineConfig({
   site: SITE,
-  base: BASE,
+  base: BASE || '/',
   trailingSlash: 'always',
   integrations: [
     starlight({

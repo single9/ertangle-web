@@ -1,0 +1,238 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<canvas class="bridge" role="img" aria-label={label}></canvas>
+
+<style>
+  .bridge { display: block; width: 100%; height: 100%; }
+</style>
+
+<script>
+  // An Einstein–Rosen bridge drawn as Flamm's paraboloid: the radius grows with
+  // the square of the distance from the throat. ertangle is on one side, the
+  // agents on the other. The strands between them meet in the throat and are
+  // entangled there. A signal runs along a strand, then both of its ends light up at the same moment.
+  const WHITE = [244, 242, 239];
+  const MINT = [127, 227, 212];
+  // White-hot at the throat. Outwards it dims to starlight on one side and to
+  // the blue-green of ionised oxygen in nebulae, the logo's mint, on the other.
+  const STARLIGHT = ['255,255,255', '238,236,233', '214,211,208', '182,179,177', '146,143,142'];
+  const OXYGEN = ['246,255,253', '200,245,237', '140,230,216', '84,190,176', '46,138,127'];
+  const THROAT = 0.2;
+  const RADIUS = 1.3;
+  const HEIGHT = 0.82;
+  const TILT = 0.4;
+  const ROLL = -0.3;
+  const MERIDIANS = 32;
+  const STEPS = 34;
+  const RINGS = 8;
+  const RING_STEPS = 84;
+  const SHADES = 7;
+  /** u runs from 1 at the upper rim over 0 at the throat to -1 at the lower rim. Everyone sits just outside. */
+  const MOTHER = { u: 1.07, phi: Math.PI * 1.27 };
+  const AGENTS = [
+    { name: 'claude', u: 1.03, phi: Math.PI * 2.82 },
+    { name: 'codex', u: 1.03, phi: Math.PI * 2.5 },
+    { name: 'antigravity', u: 1.03, phi: Math.PI * 2.2 },
+  ];
+  /** Seconds between two signals to the same agent, and how long one travels. */
+  const PERIOD = 6;
+  const TRAVEL = 2;
+  const GLOW = 1.6;
+  /** Turns of the plait, if it ran the whole way. Only the part in the throat shows. */
+  const TURNS = 2.8;
+  const STRAND_STEPS = 160;
+
+  type Point = { x: number; y: number; depth: number };
+
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const mix = (t: number, light = 1) => WHITE.map((from, i) => Math.round((from + ((MINT[i] ?? from) - from) * t) * light)).join();
+
+  function start(canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const ctx = context;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let width = 0;
+    let height = 0;
+    let scale = 1;
+    let spin = 0;
+    let clock = 0;
+    let last = 0;
+    let frame = 0;
+    let visible = false;
+
+    function place(x: number, y: number, z: number): Point {
+      const ty = y * Math.cos(TILT) + z * Math.sin(TILT);
+      const depth = z * Math.cos(TILT) - y * Math.sin(TILT);
+      const near = 1 / (1 - depth * 0.13);
+      const rx = x * Math.cos(ROLL) - ty * Math.sin(ROLL);
+      const ry = x * Math.sin(ROLL) + ty * Math.cos(ROLL);
+      return { x: width / 2 + rx * near * scale, y: height / 2 + (ry * near - 0.04) * scale, depth };
+    }
+
+    /** A point on the wormhole, scaled towards its axis by `inwards`. */
+    function project(u: number, phi: number, inwards = 1): Point {
+      const r = (THROAT + (RADIUS - THROAT) * u * u) * inwards;
+      return place(r * Math.cos(phi), -HEIGHT * u, r * Math.sin(phi));
+    }
+
+    /** Segments are grouped by shade, so a frame takes a few strokes, not thousands. */
+    function drawSurface() {
+      const paths = Array.from({ length: SHADES * STARLIGHT.length * 2 }, () => new Path2D());
+      const segment = (a: Point, b: Point, u: number) => {
+        const near = Math.min(1, Math.max(0, (a.depth + 1.4) / 2.8));
+        const edge = 1 - Math.abs(u) ** 5;
+        const shade = Math.min(SHADES - 1, Math.floor((0.12 + 0.88 * near) * edge * SHADES));
+        const heat = Math.min(STARLIGHT.length - 1, Math.floor(Math.abs(u) * STARLIGHT.length));
+        const path = paths[shade + SHADES * (heat + (u > 0 ? 0 : STARLIGHT.length))];
+        path?.moveTo(a.x, a.y);
+        path?.lineTo(b.x, b.y);
+      };
+      for (let m = 0; m < MERIDIANS; m++) {
+        const phi = spin + (m / MERIDIANS) * Math.PI * 2;
+        let from = project(-1, phi);
+        for (let s = 1; s <= STEPS; s++) {
+          const u = -1 + (2 * s) / STEPS;
+          const to = project(u, phi);
+          segment(from, to, u - 1 / STEPS);
+          from = to;
+        }
+      }
+      for (let i = -RINGS; i <= RINGS; i++) {
+        const u = i / RINGS;
+        let from = project(u, 0);
+        for (let s = 1; s <= RING_STEPS; s++) {
+          const to = project(u, (s / RING_STEPS) * Math.PI * 2);
+          segment(from, to, u);
+          from = to;
+        }
+      }
+      ctx.lineWidth = 1;
+      paths.forEach((path, i) => {
+        const alpha = 0.05 + 0.5 * ((i % SHADES) / (SHADES - 1)) ** 1.4;
+        ctx.strokeStyle = `rgba(${[...STARLIGHT, ...OXYGEN][Math.floor(i / SHADES)]},${alpha})`;
+        ctx.stroke(path);
+      });
+    }
+
+    /** A strand follows the wall into the throat, is plaited with the others there, and follows the wall out. */
+    function strandAt(i: number, t: number) {
+      const agent = AGENTS[i] ?? MOTHER;
+      const plaited = smooth(Math.min(1, Math.max(0, (Math.min(t, 1 - t) - 0.08) / 0.24)));
+      const phi = t < 0.5 ? MOTHER.phi + (1 - i) * 0.9 * smooth(t * 2) : agent.phi;
+      const at = project(MOTHER.u - (MOTHER.u + agent.u) * t, phi, 1 - plaited);
+      const turn = (t * TURNS + i / AGENTS.length) * Math.PI * 2 - clock * 0.5;
+      const away = 0.13 * scale * plaited * Math.sin(turn);
+      return { x: at.x + away * Math.cos(ROLL), y: at.y + away * Math.sin(ROLL), height: Math.cos(turn) };
+    }
+
+    function drawStrands(heads: number[]) {
+      const levels = 6;
+      const segments = heads.flatMap((head, i) => {
+        const points = Array.from({ length: STRAND_STEPS + 1 }, (_, k) => strandAt(i, k / STRAND_STEPS));
+        return points.slice(1).map((b, k) => {
+          const t = (k + 0.5) / STRAND_STEPS;
+          return { a: points[k] ?? b, b, t, level: Math.min(levels - 1, Math.floor(((b.height + 1) / 2) * levels)), signal: Math.max(0, 1 - Math.abs(head - t) / 0.12) };
+        });
+      });
+      // From back to front. Each level cuts the ones behind it, which shows how the strands wind.
+      for (let level = 0; level < levels; level++) {
+        const own = segments.filter((segment) => segment.level === level);
+        for (const cut of [true, false]) {
+          ctx.lineCap = cut ? 'butt' : 'round';
+          for (const { a, b, t, signal } of own) {
+            if (cut && Math.abs(t - 0.5) > 0.32) continue;
+            ctx.lineWidth = cut ? 7 : 2.25 + 2 * signal;
+            ctx.strokeStyle = cut ? '#000' : `rgb(${mix(smooth(t), Math.min(1, 0.85 + 0.15 * signal))})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function drawNode(at: Point, text: string, color: string, light: number) {
+      const radius = 12 + 26 * light;
+      const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
+      glow.addColorStop(0, `rgba(${color},${0.25 + 0.5 * light})`);
+      glow.addColorStop(1, `rgba(${color},0)`);
+      ctx.fillStyle = glow;
+      ctx.fillRect(at.x - radius, at.y - radius, radius * 2, radius * 2);
+      const size = 8 + 4 * light;
+      ctx.fillStyle = `rgb(${color})`;
+      ctx.fillRect(at.x - size / 2, at.y - size / 2, size, size);
+      drawLabel(text, at.x, at.y + 24, color);
+    }
+
+    /** Centred below its node, but never cut off at the side. */
+    function drawLabel(text: string, centre: number, y: number, color: string) {
+      const half = ctx.measureText(text).width / 2 + 4;
+      const x = Math.max(half, Math.min(width - half, centre));
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(0,0,0,.85)';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = `rgb(${color})`;
+      ctx.fillText(text, x, y);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'butt';
+      drawSurface();
+      ctx.lineCap = 'round';
+      ctx.font = '500 12.5px "JetBrains Mono Variable", monospace';
+      ctx.textAlign = 'center';
+      const signals = AGENTS.map((_, i) => {
+        const since = (clock + (i * PERIOD) / AGENTS.length) % PERIOD;
+        const after = (since - TRAVEL) / GLOW;
+        return still.matches
+          ? { head: -1, light: 0 }
+          : { head: (since / TRAVEL) * 1.1, light: after >= 0 && after < 1 ? 1 - after : 0 };
+      });
+      drawStrands(signals.map(({ head }) => head));
+      AGENTS.forEach(({ name, u, phi }, i) => drawNode(project(-u, phi), name, mix(1), signals[i]?.light ?? 0));
+      drawNode(project(MOTHER.u, MOTHER.phi), 'ertangle', mix(0), Math.max(...signals.map(({ light }) => light)));
+    }
+
+    function tick(now: number) {
+      clock += Math.min(0.05, (now - last) / 1000);
+      last = now;
+      spin = clock * 0.07;
+      draw();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (still.matches) draw();
+      else if (visible) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    new ResizeObserver(() => {
+      const ratio = Math.min(2, devicePixelRatio);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      scale = Math.min(width / 3.15, height / 3.35);
+      draw();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      update();
+    }).observe(canvas);
+    still.addEventListener('change', update);
+    document.fonts.ready.then(draw);
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('canvas.bridge').forEach(start);
+</script>

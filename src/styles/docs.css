@@ -1,0 +1,63 @@
+/* Text must not jump while reading: `optional` never swaps a font after the
+   first paint (DocsHead.astro preloads both), and Chinese uses system fonts,
+   because a web font arrives in dozens of slices. */
+@font-face {
+  font-family: 'Familjen Grotesk Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 400 700;
+  src: url(../../node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 800;
+  src: url(../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  --sl-font: 'Familjen Grotesk Variable', 'Noto Sans TC', 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei';
+  --sl-font-mono: 'JetBrains Mono Variable', 'Noto Sans Mono CJK TC';
+  --sl-color-accent-low: #0d2b28;
+  --sl-color-accent: #2a8a7e;
+  --sl-color-accent-high: #8fe6d9;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #eceaea;
+  --sl-color-gray-2: #c3c1c5;
+  --sl-color-gray-3: #8f8d93;
+  --sl-color-gray-4: #56555b;
+  --sl-color-gray-5: #2f2f34;
+  --sl-color-gray-6: #141416;
+  --sl-color-black: #000000;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d9f2ee;
+  --sl-color-accent: #0f756a;
+  --sl-color-accent-high: #0a4740;
+  --sl-color-white: #141416;
+  --sl-color-gray-1: #232327;
+  --sl-color-gray-2: #37373c;
+  --sl-color-gray-3: #5a595f;
+  --sl-color-gray-4: #8b8a90;
+  --sl-color-gray-5: #c4c3c7;
+  --sl-color-gray-6: #ebeaec;
+  --sl-color-gray-7: #f6f5f6;
+  --sl-color-black: #ffffff;
+}
+
+/* Green marks text, never a filled background. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-text-accent);
+}
+
+/* The dark sidebar itself is gray-6. */
+:root[data-theme='dark'] .sidebar-content a[aria-current='page'] {
+  background: var(--sl-color-gray-5);
+}

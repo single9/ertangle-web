@@ -1,0 +1,280 @@
+---
+import '@fontsource-variable/familjen-grotesk/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import '../generated/fonts/landing.css';
+import { Image, getImage } from 'astro:assets';
+import { BASE, REPO, SITE } from '../../site.config.mjs';
+import filmPoster from '../assets/film-poster.png';
+import diff from '../generated/images/tui-diff-review.png';
+import logo from '../generated/images/logo-dark.svg?url';
+import quota from '../generated/images/tui-quota.png';
+import tasks from '../generated/images/tui-tasks.png';
+import { copy, type Locale } from '../i18n/landing';
+import Bridge from './Bridge.astro';
+import Install from './Install.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+// Each screenshot is cropped to the part that matters.
+const shots = {
+  tasks: { src: tasks, crop: '--x: 434; --y: 108; --w: 1146; --h: 312', sizes: '(min-width: 60rem) 60rem, 130vw' },
+  diff: { src: diff, crop: '--x: 30; --y: 111; --w: 1044; --h: 753', sizes: '(min-width: 60rem) 70rem, 150vw' },
+  quota: { src: quota, crop: '--x: 376; --y: 312; --w: 853; --h: 320', sizes: '(min-width: 60rem) 80rem, 180vw' },
+};
+const poster = await getImage({ src: filmPoster, width: 1920, format: 'webp' });
+
+const homes = { en: `${BASE}/`, 'zh-tw': `${BASE}/zh-tw/` };
+const home = homes[locale];
+const docs = `${home}docs/getting-started/`;
+---
+<!doctype html>
+<html lang={t.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href={`${BASE}/favicon.svg`} />
+    <link rel="canonical" href={`${SITE}${home}`} />
+    <link rel="alternate" hreflang="en" href={`${SITE}${homes.en}`} />
+    <link rel="alternate" hreflang="zh-TW" href={`${SITE}${homes['zh-tw']}`} />
+    <link rel="alternate" hreflang="x-default" href={`${SITE}${homes.en}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={`${SITE}${home}`} />
+    <meta property="og:image" content={`${SITE}${BASE}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href={home}><img src={logo} alt="" width="30" height="30" />ertangle</a>
+      <nav>
+        <a href={docs}>{t.nav.docs}</a>
+        <a href={REPO}>GitHub</a>
+        <a href={locale === 'en' ? homes['zh-tw'] : homes.en} lang={t.nav.otherLang} hreflang={t.nav.otherLang}>{t.nav.other}</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div class="pitch">
+          <h1>{t.hero.heading}</h1>
+          <p class="lead">{t.hero.lead}</p>
+          <Install locale={locale} id="install-top" />
+          <p class="actions">
+            <a class="button" href={docs}>{t.hero.docs}</a>
+            <a href={REPO}>{t.hero.github}</a>
+          </p>
+          <p class="small">{t.hero.platforms}</p>
+        </div>
+        <div class="space"><Bridge label={t.hero.bridge} /></div>
+      </section>
+
+      <section class="demo wrap">
+        <h2>{t.demo.heading}</h2>
+        <div class="film">
+          <video controls playsinline preload="none" width="1920" height="1080" poster={poster.src} aria-label={t.demo.label}>
+            <source src={`${BASE}/film.mp4`} type="video/mp4" />
+          </video>
+        </div>
+      </section>
+
+      <div class="steps wrap">
+        {t.steps.map((step) => (
+          <section class:list={['step', step.shot]}>
+            <div class="text">
+              <h2>{step.heading}</h2>
+              <p>{step.body}</p>
+              <ul class="keys">
+                {step.keys.map(([key, action]) => <li><kbd>{key}</kbd> {action}</li>)}
+              </ul>
+            </div>
+            <div class="window" style={shots[step.shot].crop}>
+              <Image src={shots[step.shot].src} alt={step.alt} widths={[640, 960, 1608]} sizes={shots[step.shot].sizes} />
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section class="menu wrap">
+        <div>
+          <h2>{t.menu.heading}</h2>
+          <p>{t.menu.body}</p>
+          <ul class="keys">
+            {t.menu.keys.map(([keys, action]) => <li>{keys.split(' ').map((key) => <><kbd>{key}</kbd>{' '}</>)}{action}</li>)}
+          </ul>
+        </div>
+        <div class="panels" role="group" aria-label={t.menu.label}>
+          {t.menu.panels.map((panel) => (
+            <div class="panel">
+              <p class="title">{panel.title}</p>
+              <ul>
+                {panel.items.map(([key, action]) => <li class:list={{ pick: key === panel.pick }}><b>{key}</b>{action}</li>)}
+                {panel.more && <li aria-hidden="true"><b></b>…</li>}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="away">
+        <div class="wrap">
+          <h2>{t.away.heading}</h2>
+          <dl>
+            {t.away.items.map((item) => (
+              <div><dt>{item.heading}</dt><dd>{item.body}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section class="agents wrap">
+        <div>
+          <h2>{t.agents.heading}</h2>
+          <p>{t.agents.body}</p>
+        </div>
+        <table>
+          <thead><tr><th scope="col">{t.agents.agent}</th><th scope="col">{t.agents.notes}</th></tr></thead>
+          <tbody>
+            {t.agents.rows.map(([agent, notes]) => (
+              <tr><th scope="row">{agent}</th><td>{notes}</td></tr>
+            ))}
+            <tr><th scope="row">{t.agents.any}</th><td>{t.agents.anyNotes}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="end wrap">
+        <h2>{t.end.heading}</h2>
+        <div>
+          <Install locale={locale} id="install-end" />
+          <p><a href={docs}>{t.end.docs}</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap small">
+      <a href={`${REPO}/blob/main/LICENSE`}>{t.footer.license}</a>
+      <span>{t.footer.inspired} <a href="https://github.com/stablyai/orca">Orca</a></span>
+      <span>{t.footer.sister} <a href="https://github.com/single9/erbridge">erbridge</a></span>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #000000;
+    --raised: #121214;
+    --line: #2b2b30;
+    --text: #f4f2ef;
+    --muted: #a5a3a8;
+    /* The logo's mint, for text and lines only: backgrounds stay neutral. */
+    --accent: #7fe3d4;
+    --sans: 'Familjen Grotesk Variable', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+    --mono: 'JetBrains Mono Variable', 'Noto Sans Mono CJK TC', ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  :root:lang(zh-TW) { --mono: 'JetBrains Mono Variable', 'Noto Sans TC Landing', ui-monospace, monospace; --sans: 'Familjen Grotesk Variable', 'Noto Sans TC Landing', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: 400 1.0625rem/1.65 var(--sans); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+  h1, h2 { font-weight: 600; line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 5.2vw, 4.4rem); line-height: 1.02; }
+  h2 { font-size: clamp(1.7rem, 2.9vw, 2.5rem); }
+  :lang(zh-TW) h1, :lang(zh-TW) h2 { letter-spacing: 0; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+  :lang(zh-TW) h1 { font-size: clamp(1.9rem, 3.5vw, 3.1rem); line-height: 1.22; }
+  :lang(zh-TW) p, :lang(zh-TW) dd { line-height: 1.85; }
+  p { max-width: 62ch; text-wrap: pretty; }
+  a { color: var(--text); text-underline-offset: .22em; text-decoration-thickness: 1px; text-decoration-color: var(--accent); }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  .wrap { width: min(80rem, 100% - 2.5rem); margin-inline: auto; }
+  .small { font-size: .9rem; color: var(--muted); }
+</style>
+
+<style>
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--text); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  .hero, .demo, .step, .menu, .agents, .end { grid-template-columns: minmax(0, 1fr); }
+  .hero { display: grid; gap: 1rem; padding-block: 1.5rem 5rem; }
+  .pitch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-content: center; min-width: 0; position: relative; z-index: 1; }
+  .lead { font-size: 1.15rem; max-width: 34rem; color: #d3d0d2; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .button { padding: .7rem 1.3rem; border-radius: 6px; background: var(--text); color: #000000; font-weight: 600; text-decoration: none; }
+  .button:hover { background: #ffffff; }
+  .space { height: min(28rem, 100vw); margin-inline: -1.25rem; }
+
+  /* The screenshots carry a dark margin around the window: crop it. */
+  .window { --x: 15; --y: 15; --w: 1578; --h: 902; overflow: hidden; aspect-ratio: var(--w) / var(--h); border-radius: 8px; }
+  .window > * { display: block; width: calc(1608 / var(--w) * 100%); max-width: none; height: auto; margin: calc(var(--y) / var(--w) * -100%) 0 0 calc(var(--x) / var(--w) * -100%); }
+
+  .film video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #000000; }
+
+  .demo { display: grid; gap: 2rem; padding-block: 2rem 6rem; }
+  .step p, .menu p, .agents p, dd { color: var(--muted); }
+
+  .steps { display: grid; gap: clamp(5rem, 9vw, 8rem); padding-bottom: 7rem; }
+  .step { display: grid; gap: 2rem; align-items: center; }
+  .step > * { min-width: 0; }
+  .step p { margin-top: 1rem; }
+  .keys { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; margin-top: 1.5rem; list-style: none; font-size: .95rem; }
+  kbd { padding: .15rem .5rem; border-radius: 4px; background: var(--raised); color: var(--accent); font: 500 .85rem var(--mono); }
+
+  .menu { display: grid; gap: 2.5rem 4rem; align-items: center; padding-bottom: 7rem; }
+  .menu > div > p { margin-top: 1rem; }
+  .panels { display: grid; gap: 1rem; min-width: 0; }
+  .panel { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; font: 400 .82rem/1.6 var(--mono); }
+  .panel .title { margin: 0 0 .6rem; padding-inline: .5rem; line-height: 1.5; }
+  .panel ul { list-style: none; }
+  .panel li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); padding: .25rem .5rem; border-radius: 4px; }
+  .panel b { color: var(--accent); font-weight: 600; }
+  .panel .pick { background: var(--line); }
+
+  .away { background: var(--raised); padding-block: 5rem; }
+  dl { display: grid; gap: 2.5rem 5rem; margin-top: 3rem; }
+  dt { font-size: 1.2rem; font-weight: 600; }
+  dd { margin-top: .4rem; max-width: 56ch; }
+
+  .agents { display: grid; gap: 2.5rem 5rem; padding-block: 7rem; }
+  .agents p { margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; text-align: left; align-self: start; }
+  th, td { padding: .8rem 1.25rem .8rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+  thead th { color: var(--muted); font-size: .9rem; font-weight: 400; }
+  tbody th { font-weight: 600; }
+  td { color: var(--muted); }
+
+  .end { display: grid; gap: 1.75rem 5rem; padding-bottom: 7rem; }
+  .end > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  footer { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding-block: 2rem; border-top: 1px solid var(--line); }
+
+  @media (min-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); min-height: min(46rem, 100vh - 5rem); }
+    .space { height: auto; min-height: 36rem; margin: -3rem calc(-1 * clamp(1.25rem, (100vw - 80rem) / 2, 4rem)) -3rem -2rem; }
+    .end { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+    .step { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; }
+    .menu { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+    .menu .panels { order: -1; }
+    .diff { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .diff .window { order: -1; }
+    dl { grid-template-columns: 1fr 1fr; }
+    .agents { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
+  }
+  @media (min-width: 44rem) {
+    .panels { grid-template-columns: 2fr 3fr; }
+  }
+  @media (max-width: 40rem) {
+    nav { gap: 1.1rem; }
+    table, tbody, tr, tbody th, td { display: block; }
+    thead { display: none; }
+    tr { padding-block: .9rem; border-bottom: 1px solid var(--line); }
+    th, td { padding: 0; border: 0; }
+  }
+</style>

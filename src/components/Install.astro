@@ -1,0 +1,60 @@
+---
+import type { Locale } from '../i18n/landing';
+import { copy } from '../i18n/landing';
+
+interface Props { locale: Locale; id: string }
+const { locale, id } = Astro.props;
+const t = copy[locale].install;
+const commands = [
+  { name: t.script, command: 'curl -fsSL https://raw.githubusercontent.com/single9/ertangle/main/install.sh | sh' },
+  { name: 'cargo', command: 'cargo install ertangle' },
+  { name: 'binstall', command: 'cargo binstall ertangle' },
+];
+---
+<div class="install" data-copied={t.copied}>
+  {commands.map(({ name }, i) => (
+    <input type="radio" name={id} id={`${id}-${i}`} value={i} checked={i === 0} />
+    <label for={`${id}-${i}`}>{name}</label>
+  ))}
+  {commands.map(({ command }) => (
+    <div class="command">
+      <code>{command}</code>
+      <button type="button">{t.copy}</button>
+    </div>
+  ))}
+</div>
+
+<style>
+  .install { display: flex; flex-wrap: wrap; column-gap: 1.25rem; max-width: 36rem; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  label { padding: .35rem 0; font: 500 .85rem var(--mono); color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+  label:hover { color: var(--text); }
+  input:checked + label { color: var(--accent); border-color: var(--accent); }
+  input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .command { display: none; order: 1; flex: 1 0 100%; min-width: 0; margin-top: .6rem; background: var(--raised); border-radius: 6px; }
+  input:nth-of-type(1):checked ~ .command:nth-of-type(1),
+  input:nth-of-type(2):checked ~ .command:nth-of-type(2),
+  input:nth-of-type(3):checked ~ .command:nth-of-type(3) { display: flex; }
+  code { flex: 1; min-width: 0; padding: .95rem 1rem; overflow-x: auto; white-space: nowrap; font: 400 .85rem/1.5 var(--mono); scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  button { flex: none; padding: 0 1rem; border: 0; border-left: 1px solid var(--line); background: none; color: var(--accent); font: 500 .85rem var(--sans); cursor: pointer; border-radius: 0 6px 6px 0; }
+  button:hover { background: var(--line); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.install').forEach((root) => {
+    root.querySelectorAll('button').forEach((button) => {
+      const label = button.textContent;
+      button.addEventListener('click', async () => {
+        const code = button.previousElementSibling;
+        try {
+          await navigator.clipboard.writeText(code?.textContent ?? '');
+          button.textContent = root.dataset.copied ?? label;
+          setTimeout(() => (button.textContent = label), 1600);
+        } catch {
+          // No clipboard access: select the command so it can be copied by hand.
+          if (code) getSelection()?.selectAllChildren(code);
+        }
+      });
+    });
+  });
+</script>

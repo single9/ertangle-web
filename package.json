@@ -1,0 +1,24 @@
+{
+  "name": "ertangle-web",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs && node scripts/subset-font.mjs",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && astro build && node scripts/check-links.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/noto-sans-tc": "^5.3.2",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0"
+  }
+}

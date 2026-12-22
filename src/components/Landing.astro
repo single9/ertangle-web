@@ -6,6 +6,7 @@ import { Image, getImage } from 'astro:assets';
 import { BASE, REPO, SITE } from '../../site.config.mjs';
 import filmPoster from '../assets/film-poster.png';
 import diff from '../generated/images/tui-diff-review.png';
+import grid from '../generated/images/tui-grid.png';
 import logo from '../generated/images/logo-dark.svg?url';
 import quota from '../generated/images/tui-quota.png';
 import tasks from '../generated/images/tui-tasks.png';
@@ -16,11 +17,12 @@ import Install from './Install.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-// Each screenshot is cropped to the part that matters.
+// Each screenshot is cropped to the part that matters, in pixels of the 1916 px wide original.
 const shots = {
-  tasks: { src: tasks, crop: '--x: 434; --y: 108; --w: 1146; --h: 312', sizes: '(min-width: 60rem) 60rem, 130vw' },
-  diff: { src: diff, crop: '--x: 30; --y: 111; --w: 1044; --h: 753', sizes: '(min-width: 60rem) 70rem, 150vw' },
-  quota: { src: quota, crop: '--x: 376; --y: 312; --w: 853; --h: 320', sizes: '(min-width: 60rem) 80rem, 180vw' },
+  tasks: { src: tasks, crop: '--x: 434; --y: 108; --w: 1454; --h: 356', sizes: '(min-width: 60rem) 60rem, 130vw' },
+  grid: { src: grid, crop: '--x: 434; --y: 108; --w: 946; --h: 720', sizes: '(min-width: 60rem) 92rem, 190vw' },
+  diff: { src: diff, crop: '--x: 30; --y: 111; --w: 1350; --h: 841', sizes: '(min-width: 60rem) 70rem, 150vw' },
+  quota: { src: quota, crop: '--x: 530; --y: 356; --w: 853; --h: 320', sizes: '(min-width: 60rem) 80rem, 180vw' },
 };
 const poster = await getImage({ src: filmPoster, width: 1920, format: 'webp' });
 
@@ -94,7 +96,7 @@ const docs = `${home}docs/getting-started/`;
               </ul>
             </div>
             <div class="window" style={shots[step.shot].crop}>
-              <Image src={shots[step.shot].src} alt={step.alt} widths={[640, 960, 1608]} sizes={shots[step.shot].sizes} />
+              <Image src={shots[step.shot].src} alt={step.alt} widths={[640, 960, 1916]} sizes={shots[step.shot].sizes} />
             </div>
           </section>
         ))}
@@ -213,8 +215,8 @@ const docs = `${home}docs/getting-started/`;
   .space { height: min(28rem, 100vw); margin-inline: -1.25rem; }
 
   /* The screenshots carry a dark margin around the window: crop it. */
-  .window { --x: 15; --y: 15; --w: 1578; --h: 902; overflow: hidden; aspect-ratio: var(--w) / var(--h); border-radius: 8px; }
-  .window > * { display: block; width: calc(1608 / var(--w) * 100%); max-width: none; height: auto; margin: calc(var(--y) / var(--w) * -100%) 0 0 calc(var(--x) / var(--w) * -100%); }
+  .window { --x: 15; --y: 15; --w: 1886; --h: 990; overflow: hidden; aspect-ratio: var(--w) / var(--h); border-radius: 8px; }
+  .window > * { display: block; width: calc(1916 / var(--w) * 100%); max-width: none; height: auto; margin: calc(var(--y) / var(--w) * -100%) 0 0 calc(var(--x) / var(--w) * -100%); }
 
   .film video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #000000; }
 
@@ -262,8 +264,8 @@ const docs = `${home}docs/getting-started/`;
     .step { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4rem; }
     .menu { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
     .menu .panels { order: -1; }
-    .diff { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
-    .diff .window { order: -1; }
+    .step:nth-child(odd) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .step:nth-child(odd) .window { order: -1; }
     dl { grid-template-columns: 1fr 1fr; }
     .agents { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); }
   }

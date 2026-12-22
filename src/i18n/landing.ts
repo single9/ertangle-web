@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh-tw';
 
-type Shot = 'tasks' | 'diff' | 'quota';
+type Shot = 'tasks' | 'grid' | 'diff' | 'quota';
 
 interface Copy {
   lang: string;
@@ -46,6 +46,13 @@ export const copy: Record<Locale, Copy> = {
         heading: 'The coordinator plans, workers build',
         body: 'Say what you want built. The coordinator breaks it into tasks, puts them in order and hands them to workers.',
         keys: [['n', 'new session'], ['Tab', 'switch view'], ['F', 'flow graph']],
+      },
+      {
+        shot: 'grid',
+        alt: 'Grid view with four sessions side by side: the coordinator, two workers and a reviewer',
+        heading: 'Watch four agents at once',
+        body: 'Grid puts four sessions on one screen, so you can see what each agent is doing without switching back and forth.',
+        keys: [['V', 'open grid'], ['1-4', 'pick a session'], ['Enter', 'full transcript']],
       },
       {
         shot: 'diff',
@@ -150,6 +157,13 @@ export const copy: Record<Locale, Copy> = {
         heading: 'Coordinator 規劃，Worker 實作',
         body: '告訴 Coordinator 你想做什麼，它會拆成任務、排好順序，再分給 Worker 去做。',
         keys: [['n', '建立 session'], ['Tab', '切換視圖'], ['F', 'Flow 拓撲圖']],
+      },
+      {
+        shot: 'grid',
+        alt: 'Grid 視圖，同時顯示四個 session：Coordinator、兩個 Worker 與一個 Reviewer',
+        heading: '四個 Agent，一個畫面看完',
+        body: 'Grid 把四個 session 放在同一個畫面，不用來回切換，也知道每個 Agent 正在做什麼。',
+        keys: [['V', '開啟 Grid'], ['1-4', '選取 session'], ['Enter', '完整對話']],
       },
       {
         shot: 'diff',

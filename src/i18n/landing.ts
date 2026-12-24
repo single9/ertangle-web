@@ -110,6 +110,8 @@ export const copy: Record<Locale, Copy> = {
         { heading: 'Your phone is a remote', body: 'No app to install. Scan the QR code on screen to follow progress, answer questions, approve requests and even merge from your phone.' },
         { heading: 'It asks before the risky things', body: 'You are asked before dangerous steps, like a force push or deleting sensitive files.' },
         { heading: 'Many computers, one view', body: 'Link your computers to follow them all on one screen, or send work over to any of them. Everything between them is encrypted.' },
+        { heading: 'Back after a reboot', body: 'Turn on start at boot, and ertangle comes back with your computer (at login on macOS) and picks up the work that was interrupted.' },
+        { heading: 'Update without stopping work', body: 'Run ertangle update to get the latest version. Your agents keep working, and you choose when to restart and switch over.' },
       ],
     },
     agents: {
@@ -221,6 +223,8 @@ export const copy: Record<Locale, Copy> = {
         { heading: '以手機遠端操作', body: '無須安裝 App，以手機掃描畫面上的 QR Code，即可查看進度、回答提問、核准操作，並可直接合併。' },
         { heading: '高風險操作須經你同意', body: '執行強制 push、刪除敏感檔案等危險操作前，會先徵求你的同意。' },
         { heading: '多台電腦，集中管理', body: '串連多台電腦後，可統一查看各台進度，並將工作分派至任一台，傳輸全程加密。' },
+        { heading: '重新開機，自動接續', body: '啟用開機自動執行後，ertangle 會隨電腦啟動 (macOS 為登入時)，並接續先前中斷的工作。' },
+        { heading: '更新時，工作不中斷', body: '執行 ertangle update 即可安裝最新版本，Agent 會繼續工作，何時重啟並套用新版本由你決定。' },
       ],
     },
     agents: {
